@@ -1,7 +1,7 @@
 # LAB 22 · Báo cáo: engine + quant nào cho Trợ lý Vận hành trên máy của chúng tôi?
 
-Nhóm: [điền tên, 1–3 người] · Máy: [điền chip, RAM, GPU nếu có] · Engine + phiên bản: [điền, ví dụ llama.cpp b12977]
-Model: [điền, ví dụ Qwen3-8B] · Ngày đo: [điền]
+Nhóm: MID 1 người · Máy: Intel Core Ultra 9 275HX, 32 GB RAM, NVIDIA GeForce RTX 5070 Ti Laptop GPU (Windows 11) · Engine + phiên bản: llama.cpp 1.1.1-dev (build 13043, commit 6606b17dd, llama-server)
+Model: Qwen3-8B · Ngày đo: 08/12/2026
 
 ## Khuyến nghị
 
@@ -12,11 +12,20 @@ Model: [điền, ví dụ Qwen3-8B] · Ngày đo: [điền]
 | Bản quant khuyến nghị | [điền tên file] | `results/quant.json` |
 | Số slot (-np) | [điền] | `results/sweep.json` |
 | Knee dưới SLO (req/s) | [điền] | `results/sweep.json` |
-| SLO đã ghi trước khi đo | TTFT p95 ≤ [điền] s · ITL ≤ [điền] ms | |
+| SLO đã ghi trước khi đo | TTFT p95 ≤ 2 s · ITL ≤ 100 ms | |
 
 ## 1 · KV calculator
 
-[điền: bytes/token của ba config, công thức đã dùng, và so sánh với số llama-server báo ở cùng -c. Lệch bao nhiêu, vì sao.]
+Công thức: `bytes/token = 2 (K và V) × layers × kv_heads × head_dim × bytes_per_element` (với `f16` là `2` byte, `q8_0` là `34/32 = 1,0625` byte).
+- **Qwen3-0.6B / 1.7B** (`28 × 8 × 128`): `114.688` B/token (`112` KiB/token), ở `-c 4096` tốn `448,0` MiB (`3.584` MiB ở 32k).
+- **Qwen3-4B / 8B** (`36 × 8 × 128`): `147.456` B/token (`144` KiB/token), ở `-c 4096` tốn `576,0` MiB (`4.608` MiB ở 32k).
+- **Qwen3-14B** (`40 × 8 × 128`): `163.840` B/token (`160` KiB/token), ở `-c 4096` tốn `640,0` MiB (`5.120` MiB ở 32k).
+
+Đối chiếu với `llama-server` trên `Qwen3-8B-Q4_K_M.gguf` ở `-c 4096`:
+- **KV `f16`**: tính `576,0` MiB, `llama-server` báo `576,0` MiB (**lệch 0,0 %**).
+- **KV `q8_0`** (`-fa on`): tính `306,0` MiB, `llama-server` báo `306,0` MiB (**lệch 0,0 %**).
+
+Lệch 0 % vì Qwen3 dùng full attention chuẩn (GQA), không có sliding window, hybrid layer hay MLA, nên công thức khớp chính xác bộ nhớ KV server cấp phát (hàm trong `servekit/kv.py` từ chối các kiến trúc hybrid/MLA/sliding-window thay vì trả số sai).
 
 ## 2 · Thứ tự prompt
 
