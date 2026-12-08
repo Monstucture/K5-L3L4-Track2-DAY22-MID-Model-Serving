@@ -1,6 +1,6 @@
 # LAB 22 · Báo cáo: engine + quant nào cho Trợ lý Vận hành trên máy của chúng tôi?
 
-Nhóm: MID 1 người · Máy: Intel Core Ultra 9 275HX, 32 GB RAM, NVIDIA GeForce RTX 5070 Ti Laptop GPU (Windows 11) · Engine + phiên bản: llama.cpp 1.1.1-dev (build 13043, commit 6606b17dd, llama-server)
+Nhóm: MID 1 người: Trần Thanh Long - 2A202603674 · Máy: Intel Core Ultra 9 275HX, 32 GB RAM, NVIDIA GeForce RTX 5070 Ti Laptop GPU (Windows 11) · Engine + phiên bản: llama.cpp 1.1.1-dev (build 13043, commit 6606b17dd, llama-server)
 Model: Qwen3-8B · Ngày đo: 08/12/2026
 
 ## Khuyến nghị
